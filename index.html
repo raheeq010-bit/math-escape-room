@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="UTF-8">
+<title>חדר בריחה מתמטי – מצטיינים</title>
+
+<style>
+body{
+    margin:0;
+    font-family:"Segoe UI",Arial,sans-serif;
+    direction:rtl;
+    background:radial-gradient(circle at top,#1e293b,#020617);
+    color:#e5e7eb;
+}
+.container{
+    max-width:1000px;
+    margin:20px auto;
+    background:#020617;
+    padding:25px;
+    border-radius:22px;
+    box-shadow:0 0 50px rgba(0,0,0,.7);
+}
+h1{color:#38bdf8;}
+button{
+    background:#38bdf8;
+    color:#020617;
+    border:none;
+    border-radius:30px;
+    padding:10px 24px;
+    margin:6px;
+    font-size:15px;
+    cursor:pointer;
+}
+button:hover{background:#0ea5e9;}
+.box{
+    background:#020617;
+    padding:18px;
+    border-radius:15px;
+    margin-top:15px;
+}
+.correct{color:#22c55e;font-weight:bold;}
+.wrong{color:#f87171;font-weight:bold;}
+.station{display:none;animation:fade .6s;}
+.station.active{display:block;}
+input{
+    padding:8px;
+    font-size:16px;
+    width:160px;
+    text-align:center;
+    border-radius:10px;
+    border:none;
+}
+svg{background:#020617;border-radius:10px;margin:12px 0;}
+@keyframes fade{
+    from{opacity:0;transform:translateY(15px);}
+    to{opacity:1;transform:translateY(0);}
+}
+.status{
+    display:flex;
+    justify-content:space-between;
+    background:#020617;
+    border:1px solid #38bdf8;
+    border-radius:12px;
+    padding:8px 15px;
+    margin-bottom:15px;
+    font-size:15px;
+}
+
+/* شاشة الرقم السري */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(2,6,23,0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.secret-digit {
+    font-size: 120px;
+    font-weight: bold;
+    color: #38bdf8;
+    text-shadow: 0 0 30px #0ea5e9;
+}
+
+/* صفحة الاحتفال النهائية */
+.success-page {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+    background: radial-gradient(circle at top, #16a34a, #064e3b);
+    border-radius: 20px;
+    animation: fade 1s;
+}
+
+.success-page h1 {
+    font-size: 48px;
+    margin-bottom: 10px;
+}
+
+.success-icons {
+    font-size: 60px;
+    margin: 20px 0;
+}
+
+.success-page p {
+    font-size: 20px;
+    margin-bottom: 30px;
+}
+
+.restart-btn {
+    background: #facc15;
+    color: #020617;
+    border: none;
+    border-radius: 40px;
+    padding: 14px 34px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.restart-btn:hover {
+    background: #eab308;
+}
+
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="status">
+<div>🔑 ספרות: <span id="digits">—</span></div>
+<div>⭐ נקודות: <span id="score">0</span></div>
+</div>
+
+<!-- פתיחה -->
+<div class="station active" id="intro">
+<h1>🔐 חדר בריחה מתמטי – מצטיינים</h1>
+<div class="box">
+<p>
+מעבדת החקר ננעלה.  
+רק תלמידים שמסוגלים <b>לנתח תנאים מספיקים ומינימליים</b> יצליחו לצאת.
+</p>
+<ul>
+<li>10 תחנות</li>
+<li>+10 נקודות לתשובה נכונה</li>
+<li>–5 נקודות לשגיאה</li>
+</ul>
+<button onclick="go('intro','s1')">🚪 התחילו</button>
+</div>
+</div>
+
+<!-- ===== תחנות 1–10 ===== -->
+
+<!-- תחנה 1 -->
+<div class="station" id="s1">
+    <div class="box">
+    <h3>1️⃣ צלע והיקף</h3>
+    
+    <svg width="300" height="150">
+    <polygon points="30,130 120,30 210,130" fill="none" stroke="#38bdf8" stroke-width="3"/>
+    <polygon points="60,130 150,50 240,130" fill="none" stroke="#eab308" stroke-width="3"/>
+    </svg>
+    
+    <p>מה הקביעה הנכונה?</p>
+    
+    <button onclick="check(1,'A')">A. תמיד חופפים</button>
+    <button onclick="check(1,'B')">B. תלוי בזוויות</button>
+    <button onclick="check(1,'C')">C. הנתונים אינם מספיקים</button>
+    <button onclick="check(1,'D')">D. רק במשולש שווה־צלעות</button>
+    
+    <p id="r1"></p>
+    </div>
+    </div>
+
+<!-- תחנה 2 -->
+<div class="station" id="s2">
+    <div class="box">
+    <h3>2️⃣ צלע ושטח – תנאי מינימלי</h3>
+    
+    <svg width="300" height="150">
+    <polygon points="30,130 200,130 115,40" fill="none" stroke="#38bdf8" stroke-width="3"/>
+    <polygon points="60,130 230,130 145,70" fill="none" stroke="#eab308" stroke-width="3"/>
+    </svg>
+    
+    <p>
+    נתונים שני משולשים בעלי <b>צלע שווה</b> ו־<b>שטח שווה</b>.
+    </p>
+    <p>
+    איזה תנאי נוסף הוא <b>המינימלי</b> שיבטיח חפיפה?
+    </p>
+    
+    <button onclick="check(2,'A')">A. שוויון היקפים</button>
+    <button onclick="check(2,'B')">B. שוויון הזווית הכלואה בצלע</button>
+    <button onclick="check(2,'C')">C. שוויון גובה לצלע</button>
+    <button onclick="check(2,'D')">D. אין תנאי נוסף מספיק</button>
+    
+    <p id="r2"></p>
+    </div>
+    </div>
+
+<!-- תחנה 3 -->
+<div class="station" id="s3">
+<div class="box">
+<h3>3️⃣ צלע–צלע–היקף</h3>
+<p>כתבו את שם משפט החפיפה שמתקבל:</p>
+<input id="in3" placeholder="לדוגמה: צ.צ.צ">
+<button onclick="checkInput(3,'צ.צ.צ')">אישור</button>
+<p id="r3"></p>
+</div>
+</div>
+
+<!-- תחנה 4 -->
+<div class="station" id="s4">
+<div class="box">
+<h3>4️⃣ זווית–זווית–היקף</h3>
+<svg width="300" height="150">
+<polygon points="30,130 150,40 270,130" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<polygon points="50,130 150,60 250,130" fill="none" stroke="#eab308" stroke-width="3"/>
+</svg>
+<p>מדוע מתקבלת חפיפה?</p>
+<button onclick="check(4,'B')">A. צורה זהה</button>
+<button onclick="check(4,'B')">B. יחס הדמיון = 1</button>
+<button onclick="check(4,'B')">C. שתי זוויות מספיקות</button>
+<button onclick="check(4,'B')">D. ההיקף לא רלוונטי</button>
+<p id="r4"></p>
+</div>
+</div>
+
+<!-- תחנות 5–10 (חשיבה גבוהה, בלי קוד ארוך מדי) -->
+<!-- سأجعلها פתוחות / מספר / מילה -->
+
+<div class="station" id="s5">
+<div class="box">
+<h3>5️⃣ חשיבה ביקורתית</h3>
+<p>כתבו: נכון / לא נכון</p>
+<p>״שני מאפיינים לעולם אינם מספיקים לחפיפה״</p>
+<input id="in5">
+<button onclick="checkInput(5,'לא נכון')">אישור</button>
+<p id="r5"></p>
+</div>
+</div>
+
+<div class="station" id="s6">
+<div class="box">
+<h3>6️⃣ מינימליות</h3>
+<p>איזה זוג אינו מספיק תמיד?</p>
+<button onclick="check(6,'A')">A. צלע–שטח</button>
+<button onclick="check(6,'A')">B. צלע–צלע–היקף</button>
+<button onclick="check(6,'A')">C. זווית–זווית–היקף</button>
+<button onclick="check(6,'A')">D. צלע–זווית–צלע</button>
+<p id="r6"></p>
+</div>
+</div>
+
+<div class="station" id="s7">
+    <div class="box">
+    <h3>7️⃣ דוגמה נגדית – עומק</h3>
+    <p>
+    נתונים שני משולשים בעלי <b>היקף שווה</b> ו־<b>שטח שווה</b>.
+    </p>
+    <p>
+    <b>כמה משולשים לא חופפים לפחות</b> ניתן לבנות בתנאים אלה?
+    </p>
+    
+    <input id="in7" placeholder="מספר">
+    <button onclick="checkInput(7,'2')">אישור</button>
+    
+    <p id="r7"></p>
+    </div>
+    </div>
+
+<div class="station" id="s8">
+<div class="box">
+<h3>8️⃣ עומק</h3>
+<p>כמה משולשים לא חופפים יכולים להיות בעלי אותו היקף?</p>
+<input id="in8">
+<button onclick="checkInput(8,'אינסוף')">אישור</button>
+<p id="r8"></p>
+</div>
+</div>
+
+<div class="station" id="s9">
+<div class="box">
+<h3>9️⃣ קשר דמיון</h3>
+<p>אם יחס הדמיון ≠ 1 – האם תיתכן חפיפה?</p>
+<button onclick="check(9,'B')">A. כן</button>
+<button onclick="check(9,'B')">B. לא</button>
+<p id="r9"></p>
+</div>
+</div>
+
+<div class="station" id="s10">
+<div class="box">
+<h3>🔐 תחנה אחרונה</h3>
+<p>הכניסו את הקוד הסופי:</p>
+<input id="finalCode">
+<button onclick="finish()">פתיחה</button>
+<p id="end"></p>
+</div>
+</div>
+
+</div>
+
+<script>
+
+let code = "";
+let score = 0;
+
+// عدد الأرقام المطلوبة (حسب عدد الأسئلة الصحيحة)
+const DIGITS_COUNT = 9;
+
+// توليد أرقام عشوائية لكل لعبة جديدة
+function generateDigits(count){
+    let nums = [];
+    while(nums.length < count){
+        let n = Math.floor(Math.random() * 10);
+        if(!nums.includes(n)) nums.push(n);
+    }
+    return nums;
+}
+
+// تتولّد مرة واحدة عند فتح الصفحة
+let secretDigits = generateDigits(DIGITS_COUNT);
+let digitIndex = 0;
+
+    
+    function update(){
+        document.getElementById("digits").innerText = code.split("").join(" ");
+        document.getElementById("score").innerText = score;
+    }
+    
+    function go(a,b){
+        document.getElementById(a).classList.remove("active");
+        document.getElementById(b).classList.add("active");
+    }
+    
+    /* عرض الرقم الكبير */
+    function showDigitAndMove(st, digit){
+        document.getElementById("secretDigit").innerText = digit;
+        document.getElementById("overlay").style.display = "flex";
+    
+        setTimeout(()=>{
+            document.getElementById("overlay").style.display = "none";
+            go("s"+st, st < 10 ? "s"+(st+1) : "s10");
+        },2000);
+    }
+    
+    /* إجابة صحيحة */
+    function correctAnswer(st){
+    // زيادة النقاط
+    score += 10;
+    if(score < 0) score = 0;
+
+    // أخذ الرقم العشوائي التالي
+    let digit = secretDigits[digitIndex];
+    digitIndex++;
+
+    // إضافة الرقم للكود النهائي
+    code += digit;
+
+    // تحديث لوحة النقاط / الأرقام (لوحة المعلم)
+    update();
+
+    // رسالة نجاح تحت السؤال
+    document.getElementById("r"+st).innerHTML =
+        "<span class='correct'>✔ תשובה נכונה</span>";
+
+    // عرض الرقم الكبير في منتصف الشاشة
+    document.getElementById("secretDigit").innerText = digit;
+    document.getElementById("overlay").style.display = "flex";
+
+    // إخفاء الرقم والانتقال للسؤال التالي
+    setTimeout(() => {
+        document.getElementById("overlay").style.display = "none";
+
+        // الانتقال
+        if(st < 10){
+            go("s"+st, "s"+(st+1));
+        } else {
+            go("s"+st, "s10");
+        }
+    }, 2000); // مدة ظهور الرقم (2 ثواني)
+}
+    
+    /* إجابة خاطئة */
+    function wrongAnswer(st){
+        score -= 5;
+        if(score < 0) score = 0;
+        update();
+    
+        document.getElementById("r"+st).innerHTML =
+            "<span class='wrong'>✖ תשובה שגויה</span>";
+    }
+    
+    /* أسئلة اختيار */
+    function check(st, selected){
+        const correctAnswers = {
+            1:'C',
+            2:'B',
+            3:'B',
+            4:'B',
+            6:'A',
+            8:'B',
+            9:'B'
+        };
+    
+        if(selected === correctAnswers[st]){
+            correctAnswer(st);
+        } else {
+            wrongAnswer(st);
+        }
+    }
+    
+    /* أسئلة إدخال */
+    function checkInput(st, expected){
+        let v = document.getElementById("in"+st).value.trim();
+        if(v === expected){
+            correctAnswer(st);
+        } else {
+            wrongAnswer(st);
+        }
+    }
+    
+    /* نهاية */
+    function finish(){
+    let v = document.getElementById("finalCode").value;
+
+    if(v === code){
+        // إخفاء صفحة إدخال الكود
+        document.getElementById("s10").classList.remove("active");
+
+        // عرض صفحة الاحتفال
+        document.getElementById("successPage").style.display = "block";
+    } else {
+        document.getElementById("end").innerHTML =
+            "<span class='wrong'>❌ קוד שגוי – נסו שוב</span>";
+    }
+}
+function restartGame(){
+    // إعادة القيم
+    code = "";
+    score = 0;
+    digitIndex = 0;
+
+    // توليد أرقام جديدة (جولة جديدة)
+    secretDigits = generateDigits(DIGITS_COUNT);
+
+    // تحديث اللوحة
+    update();
+
+    // إخفاء صفحة النجاح
+    document.getElementById("successPage").style.display = "none";
+
+    // العودة للبداية
+    go("successPage", "intro");
+}
+
+    </script>
+
+<div class="overlay" id="overlay">
+    <div class="secret-digit" id="secretDigit"></div>
+</div>
+
+<!-- صفحة النجاح -->
+<div class="success-page" id="successPage">
+    <h1>🎉 כל הכבוד!</h1>
+
+    <div class="success-icons">
+        🏆 ✨ 🔐 🎊
+    </div>
+
+    <p>
+        פתרתם את כל האתגרים בהצלחה <br>
+        והוכחתם חשיבה מתמטית ברמה גבוהה!
+    </p>
+
+    <button class="restart-btn" onclick="restartGame()">
+        🔁 התחלה מחדש
+    </button>
+</div>
+
+</body>
+</html>
